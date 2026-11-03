@@ -1,16 +1,22 @@
-## Hi there 👋
+# Hey, I'm Brandon Isberto 👋
 
-<!--
-**Z4CH-0x0/Z4CH-0x0** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
+Software developer focused on **backends** and **efficiency**.
 
-Here are some ideas to get you started:
+- 🔧 Primary language: **Go** — efficiency above all
+- 🛠️ Also write: **C**, **C++**, **C#**
+- 🧠 Love building backends and experimenting with **neural nets**
+- 🌐 Website: [zarc.space](https://zarc.space)
+- 📌 Formerly [@ZachC137](https://github.com/ZachC137) (account closed ~2 years ago)
 
-- 🔭 I’m currently working on ...
-- 🌱 I’m currently learning ...
-- 👯 I’m looking to collaborate on ...
-- 🤔 I’m looking for help with ...
-- 💬 Ask me about ...
-- 📫 How to reach me: ...
-- 😄 Pronouns: ...
-- ⚡ Fun fact: ...
--->
+---
+
+### Tech
+
+![Go](https://img.shields.io/badge/Go-00ADD8?style=flat&logo=go&logoColor=white)
+![C](https://img.shields.io/badge/C-A8B9CC?style=flat&logo=c&logoColor=black)
+![C++](https://img.shields.io/badge/C++-00599C?style=flat&logo=cplusplus&logoColor=white)
+![C#](https://img.shields.io/badge/C%23-239120?style=flat&logo=csharp&logoColor=white)
+
+---
+
+*Building things on the backend. Find me at [zarc.space](https://zarc.space).*
