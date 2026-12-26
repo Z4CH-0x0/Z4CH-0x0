@@ -27,74 +27,165 @@ The free 1.x versions, up to 1.7.4, are on [Wayne's GitHub](https://github.com/w
 
 | Piece | What it does | Built with |
 |---|---|---|
-| 🖥️ **Windows app** | Pulls panic logs straight off a phone over USB, or opens `.ips` files you drop in, and explains each panic in plain words | C#, WPF, .NET |
+| 🖥️ **Windows app** | Gets panic logs off a phone by cable, without a cable when Stolen Device Protection is on, or from `.ips` files, and explains each one | C#, WPF, .NET |
 | 🧠 **PanicNet** | The diagnosis service. It learns from repairs that were solved, so its answers get better with every fixed phone. **Invite-only for testers right now** | Python, Flask, SQLite |
 | 🔑 **Licensing and billing** | Licence keys, subscriptions, a client portal, and the update feed the app installs from | Python, Stripe |
 | 🌐 **Website** | Repair guides, a panic code reference and a page for each iPhone model | Flask, Jinja, plain CSS and JS |
 
-<details open>
-<summary><b>How the pieces fit together</b></summary>
+### ✨ Full feature list
+
+Also on the site: [panicloganalyzer.com/features](https://panicloganalyzer.com/features).
+
+#### 📲 Getting the logs off the phone
+
+- **By cable.** Plug the iPhone in and tap Trust. The app pairs with it and reads every panic log in the phone's crash reports, including the `Panics` and `Retired` folders where recent iOS versions move them.
+- **Without a cable, for Stolen Device Protection.** When the phone won't trust a computer, press **Open Assistant**. The app shows a QR code and a short code. Scan it with the iPhone's camera, copy the log from *Analytics Data* in Safari and tap **Paste and send**. It reaches the app through PanicNet in a couple of seconds.
+  - An animated guide in the assistant shows each tap.
+  - The code stays valid while the app is waiting, so a phone stuck in a restart loop can try again after every restart.
+  - The log is saved under the phone's model, like one read by cable.
+- **From files.** Drag `.ips` or `.txt` panic logs anywhere onto the window, or use **Import from Files**. Imported logs are filed under the iPhone model they name.
+- **No fighting over the phone.** iTunes and 3uTools both grab a connected iPhone. The app can stop them launching. It runs without admin rights, which keeps drag and drop working on Windows 10, and asks for admin only for the moment it closes 3uTools' service.
+
+#### 🔍 Reading a panic
+
+- **Overview tab.** The issues found in the log, with the raw panic text next to them.
+- **PanicNet tab.** The parts to test, ranked, each with a percentage, so you know how far to trust it. Parts that are certain together show as one repair (*Battery + Charging port*), not a list to pick from.
+- **Per model, per iOS version.** The same panic code means a different part on different iPhones. PanicNet only uses repairs confirmed on that model.
+- **Report the fix.** Fixed the phone? Tick the part, or type several at once, add a note and send. A person reviews every report before it's used, or it goes straight in when technicians agree.
+
+#### 💾 Keeping your logs
+
+- **Nothing gets lost.** A phone can wipe its panic logs when it restarts, so every log read off a phone is also saved on the PC until you delete it.
+- **Filed by iPhone model,** and kept separately for each licence.
+- **Save, export or delete** one log, **save all**, or **export all to a .zip**. Deleting a copy on the phone keeps the one on the PC, and the other way round.
+- **Share my logs for training** (optional). Sends each log read off a phone to PanicNet once, so the model sees every panic, not only the ones you open. The app remembers what it sent by hash, without keeping any log content.
+
+#### 🧩 The app itself
+
+- **Light, dark, or follow Windows.** Every open window repaints straight away.
+- **Updates itself** over HTTPS, and shows *What's new* for every version since the one you last ran.
+- **Welcome and terms** once per major version.
+- **Windows 10 and 11.**
+
+#### 🔑 Licence and account
+
+- **One licence, one computer.** A licence locks to a hashed ID of the PC, made from its machine ID, CPU and motherboard serial. The raw values are never sent.
+- **The key survives a reinstall.** It's kept in your Windows user profile, so wiping the app's settings doesn't lose it.
+- **Client portal.** Plan, renewal date, invoices and card, and moving the licence to another computer yourself.
+- **Buy online.** Monthly or yearly through Stripe, with the key shown as soon as you've paid and emailed to you. Cancel any time.
+- **EU and UK withdrawal form** for a refund within 14 days.
+
+#### 🔐 Security
+
+- **Encrypted envelope for every API call,** with a new session key every 15 minutes (forward secrecy). A recording of the traffic can't be read later, even with the server's long-term key.
+- **The server's key is pinned.** Release builds only talk to the real PanicNet, so a look-alike server can't approve a licence.
+- **Licence checks keep running.** Every 5 minutes the app checks its licence. A revoked, expired or moved licence locks it straight away, while a server outage of up to 24 hours doesn't.
+- **reCAPTCHA** on the portal sign-in and the public forms.
+
+#### 🧠 PanicNet, behind the scenes · invite-only for testers
+
+- **Five ways to answer, in order:** a confirmed fix on this model and iOS version, the same fault on another iOS version, a code made of several known faults, the closest solved panic by its text, or an honest *no data yet*.
+- **Review inbox.** Every case stays there until a person confirms what fixed the phone.
+- **A code library** for each iPhone model.
+- **V1 and V2 run side by side,** and the dashboard switches every app between them.
+- **Admin dashboard** for licences, payment links, billing, release notes, the update source and refund requests.
+
+#### 🌐 The website
+
+- **15 repair guides:** restarting, won't turn on, overheating, restart loops and more.
+- **38 panic code pages,** each with the part it points to.
+- **19 iPhone model pages** with that model's codes.
+- Pricing, help, downloads, *What's new*, and `llms.txt` for AI search.
+
+### 🗺️ How everything fits together
+
+**1 · From a restarting iPhone to the part to test**
+
+```mermaid
+flowchart TB
+    subgraph bench["🔧 Repair bench"]
+        direction LR
+        phone["📱 iPhone<br/>by cable"]
+        safari["🧭 iPhone with Stolen<br/>Device Protection<br/>Safari"]
+        files["📄 .ips / .txt files"]
+    end
+
+    subgraph app["🖥️ Windows app · C# · WPF"]
+        direction LR
+        reader["Log reader<br/>USB · pairing"]
+        assistant["SDP assistant<br/>QR code · waits for the log"]
+        saved[("Saved logs<br/>filed by model")]
+        viewer["Overview + PanicNet tabs<br/>parts ranked with %"]
+        report["Report the fix"]
+    end
+
+    subgraph pn["🧠 PanicNet · Python · Flask · invite-only"]
+        direction LR
+        drop["Phone drop page<br/>/p/CODE"]
+        api["🔐 Encrypted API<br/>PNX2"]
+        diag["Diagnosis<br/>same model only<br/>5 steps"]
+        inbox["📥 Review inbox"]
+        solved[("Solved repairs<br/>+ code library")]
+    end
+
+    phone --> reader --> saved
+    files -- "drag and drop" --> saved
+    safari -- "paste and send" --> drop -- "log" --> assistant --> saved
+    saved --> viewer -- "panic log" --> api --> diag
+    solved -- "what fixed it before" --> diag
+    diag -- "every case" --> inbox
+    report -- "the part that fixed it" --> inbox
+    inbox -- "confirmed by a reviewer" --> solved
+```
+
+**2 · Licences, payments and updates**
 
 ```mermaid
 flowchart LR
-    subgraph bench["🔧 On the repair bench"]
-        phone["📱 iPhone<br/>panic logs"]
-        ips["📄 .ips file"]
-        app["🖥️ Windows app<br/>C# · WPF"]
-    end
-
-    subgraph server["🗄️ PanicNet server · invite-only testing"]
-        api["🔐 API<br/>encrypted envelope"]
-        diag["🧠 Diagnosis<br/>per model and iOS"]
-        inbox["📥 Review inbox"]
-        db[("Solved repairs<br/>SQLite")]
-    end
-
-    subgraph account["🔑 Accounts"]
-        lic["Licence keys<br/>one computer each"]
-        stripe["💳 Stripe<br/>subscriptions"]
-        portal["Client portal"]
-    end
-
-    subgraph ship["📦 Delivery"]
-        feed["Update feed"]
-        web["🌐 panicloganalyzer.com"]
-    end
-
-    phone -- "USB" --> app
-    ips -- "drag and drop" --> app
-    app -- "1 · panic log" --> api
-    api -- "2" --> diag
-    db -- "3 · what fixed it before" --> diag
-    diag -- "4 · part to test first" --> app
-    diag -- "5 · every new case" --> inbox
-    inbox -- "6 · fix confirmed" --> db
-    app -. "licence check" .-> lic
-    stripe -- "payment" --> lic
-    portal --- lic
-    app -. "updates" .-> feed
-    web --- portal
+    buyer["🧑 Customer"] -- "buys monthly or yearly" --> stripe["💳 Stripe"]
+    stripe -- "webhooks" --> billing["Billing"] --> licences[("🔑 Licences<br/>one computer each")]
+    buyer -- "invoices · card · move computer" --> portal["👤 Client portal"] --- licences
+    app["🖥️ Windows app"] -. "licence check every 5 min<br/>encrypted" .-> licences
+    app -. "HTTPS" .-> feed["📦 Update feed"]
+    app -. "after an update" .-> notes["📝 What's new"]
+    admin["🛠️ Admin dashboard"] --- licences
+    admin --- feed
+    admin --- notes
+    site["🌐 panicloganalyzer.com<br/>guides · panic codes · models"] --> buyer
 ```
 
-**What happens when a phone keeps restarting**
+<details>
+<summary><b>3 · One repair, step by step</b></summary>
 
-1. The tech plugs the iPhone in, or drops in an `.ips` file. The app pulls the panic logs and reads which model and iOS version they came from.
-2. The app sends the log to PanicNet inside an encrypted envelope, with a fresh session key every 15 minutes, so a recording of the traffic can't be read later.
-3. PanicNet looks only at repairs confirmed on **the same model**, so a fix learnt on one iPhone never leaks onto another. It tries, in order:
-
-   | Step | When it answers |
-   |---|---|
-   | ✅ **Confirmed** | This exact fault was fixed on this model and this iOS version |
-   | 🔁 **Other iOS** | Fixed on this model on another iOS version. The further away the version, the lower the confidence |
-   | ➕ **Combined** | A panic code that adds up several faults, each fixed on its own before. The answer is those parts together |
-   | 🔍 **Similar** | No code in the panic: the closest solved panic on this model, by its text. Never shown as certain |
-   | ❔ **No data yet** | Nothing known for this model, and it says so instead of guessing |
-
-4. The app shows the part to test first and how sure PanicNet is.
-5. Every case lands in the review inbox, whatever the answer was.
-6. Once a person confirms what actually fixed the phone, it joins the solved repairs, so the next phone with that panic gets a better answer.
-
-Licences are bought through Stripe, lock to one computer, and can be moved from the client portal. The app installs and updates itself from the update feed.
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Tech as 🔧 Tech
+    participant Phone as 📱 iPhone
+    participant App as 🖥️ App
+    participant PN as 🧠 PanicNet
+    actor Rev as 👩‍🔧 Reviewer
+    alt By cable
+        Tech->>Phone: Plug in and tap Trust
+        App->>Phone: Read the crash reports
+        Phone-->>App: Panic logs
+    else Stolen Device Protection is on
+        Tech->>App: Open Assistant
+        App-->>Tech: QR code and short code
+        Tech->>Phone: Scan it, copy the log in Safari
+        Phone->>PN: Paste and send
+        App->>PN: Is the log there yet? (every 2 s)
+        PN-->>App: The log
+    end
+    App->>App: Save the log under the phone's model
+    App->>PN: Panic log, in the encrypted envelope
+    PN->>PN: Look only at repairs on this model
+    PN-->>App: Parts to test, each with a %
+    Tech->>App: Report the fix
+    App->>PN: The part that fixed it
+    Rev->>PN: Confirm in the review inbox
+    Note over PN: The next phone with this panic gets a better answer
+```
 
 </details>
 
