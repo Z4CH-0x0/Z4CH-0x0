@@ -1,5 +1,4 @@
-
-<a href="https://zarc.space"><img src="https://zarc.space/img/github-banner.svg" alt="Zach, founder of zarc: backend developer in Ireland, building V2 of iDevice Panic Log Analyzer" width="100%"></a>
+<a href="https://zarc.space"><img src="https://zarc.space/img/github-banner.svg?v=2" alt="Zach, founder of zarc: backend developer in Ireland, building V2 of iDevice Panic Log Analyzer" width="100%"></a>
 
 <p align="center">
   <a href="https://zarc.space"><img src="https://img.shields.io/badge/zarc.space-0b0320?style=for-the-badge&labelColor=00e5ff" alt="zarc.space"></a>
